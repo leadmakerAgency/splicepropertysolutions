@@ -234,7 +234,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         // Wait until n8n has the lead (max 4s) before redirecting, so the
         // redirect can't cancel the request and the brochure email always goes out.
         setTimeout(go,4000);
-        fetch('https://hooks.leadmaker.agency/webhook/3ad19d26-70ba-4574-bb30-a12031c6eb17',{
+        fetch('https://hooks.leadmaker.agency/webhook/lps-shanghai-signup',{
           method:'POST',
           headers:{'Content-Type':'application/json'},
           body:JSON.stringify(data)
