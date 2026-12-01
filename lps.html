@@ -214,20 +214,32 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var lf=document.getElementById('f-lang'); if(lf) lf.value=lang;
 
     var form=document.getElementById('leadform');
+    var btn=form?form.querySelector('button[type="submit"]'):null;
+    var sending=false;
+    // Re-enable the form if the visitor comes back with the browser's Back button.
+    window.addEventListener('pageshow',function(ev){ if(ev.persisted){ sending=false; if(btn) btn.disabled=false; } });
     if(form) form.addEventListener('submit',function(e){
       e.preventDefault();
+      if(sending) return; // ignore double taps
+      sending=true;
+      if(btn) btn.disabled=true;
+      var left=false;
+      function go(){ if(left) return; left=true; form.submit(); }
       try{
+        var hp=form.elements['_gotcha'];
+        if(hp&&hp.value){ go(); return; } // honeypot filled: bot, don't start the email sequence
         var fd=new FormData(form);
         var data={};
         fd.forEach(function(v,k){ if(k!=='_gotcha'&&k!=='_subject'&&k!=='_next') data[k]=v; });
+        // Wait until n8n has the lead (max 4s) before redirecting, so the
+        // redirect can't cancel the request and the brochure email always goes out.
+        setTimeout(go,4000);
         fetch('https://hooks.leadmaker.agency/webhook/3ad19d26-70ba-4574-bb30-a12031c6eb17',{
           method:'POST',
           headers:{'Content-Type':'application/json'},
-          body:JSON.stringify(data),
-          keepalive:true
-        }).catch(function(){});
-      }catch(ex){}
-      form.submit();
+          body:JSON.stringify(data)
+        }).then(go,go);
+      }catch(ex){ go(); }
     });
   })();
 </script>

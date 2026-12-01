@@ -6,6 +6,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("blog.css");
   eleventyConfig.addPassthroughCopy("assets");
   eleventyConfig.addPassthroughCopy("llms.txt");
+  // LPS Shanghai brochure: downloaded from /lps-thanks and attached to follow-up email 1 by n8n.
+  eleventyConfig.addPassthroughCopy("brochure.pdf");
   eleventyConfig.addPassthroughCopy({ "content/media": "media" });
   eleventyConfig.addPassthroughCopy("admin/");
 
